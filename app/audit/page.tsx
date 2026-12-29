@@ -184,6 +184,13 @@ export default function AuditPage() {
       setResult(json.data);
       setPreview(!!json.preview);
       setFromCache(json.cached === true);
+      if (json.data) {
+        try {
+          posthog.capture("audit_result_received", { preview: !!json.preview, cached: json.cached === true, authenticated: isLoggedIn });
+        } catch {
+          // Analytics must not block the result.
+        }
+      }
 
       if (!isLoggedIn) {
         const used = parseInt(localStorage.getItem("free_audits_used") || "0");
