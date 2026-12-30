@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import posthog from "posthog-js";
+import { usePostHog } from "posthog-js/react";
 import { useUser } from "@clerk/nextjs";
 
 type AuditResult = {
@@ -36,6 +36,7 @@ const loadingMessages = [
 ];
 
 export default function AuditPage() {
+  const posthog = usePostHog();
   const { user, isLoaded } = useUser();
   const [followers, setFollowers] = useState("");
   const [avgViews, setAvgViews] = useState("");
@@ -159,7 +160,11 @@ export default function AuditPage() {
     // Anonymous: no client-side gate. The server returns a preview and caps by IP.
 
     setLoading(true);
-    posthog.capture("audit_submitted", { niche, audienceGeo, followers: Number(followers), avgViews: Number(avgViews), engagementRate: Number(engagementRate) });
+    try {
+      posthog.capture("audit_submitted", { niche, audienceGeo, followers: Number(followers), avgViews: Number(avgViews), engagementRate: Number(engagementRate) }, { send_instantly: true });
+    } catch {
+      // Analytics must not prevent the audit request.
+    }
     setError(null);
     setResult(null);
     setPreview(false);
@@ -184,6 +189,13 @@ export default function AuditPage() {
       setResult(json.data);
       setPreview(!!json.preview);
       setFromCache(json.cached === true);
+      if (json.data) {
+        try {
+          posthog.capture("audit_result_received", { preview: !!json.preview, cached: json.cached === true, authenticated: isLoggedIn }, { send_instantly: true });
+        } catch {
+          // Analytics must not block the result.
+        }
+      }
 
       if (!isLoggedIn) {
         const used = parseInt(localStorage.getItem("free_audits_used") || "0");
