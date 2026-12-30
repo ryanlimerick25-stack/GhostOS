@@ -1,3 +1,4 @@
+import { trackSignup } from "./signup";
 import { Resend } from "resend";
 import { headers } from "next/headers";
 import { Webhook } from "svix";
@@ -17,8 +18,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Missing svix headers" }, { status: 400 });
   }
 
-  const payload = await req.json();
-  const body = JSON.stringify(payload);
+  const body = await req.text();
 
   const wh = new Webhook(WEBHOOK_SECRET);
   let evt: any;
@@ -29,6 +29,7 @@ export async function POST(req: Request) {
   }
 
   if (evt.type === "user.created") {
+    await trackSignup(evt.data.id);
     const { email_addresses, first_name } = evt.data;
     const email = email_addresses?.[0]?.email_address;
     const name = first_name || "Creator";

@@ -159,7 +159,11 @@ export default function AuditPage() {
     // Anonymous: no client-side gate. The server returns a preview and caps by IP.
 
     setLoading(true);
-    posthog.capture("audit_submitted", { niche, audienceGeo, followers: Number(followers), avgViews: Number(avgViews), engagementRate: Number(engagementRate) });
+    try {
+      posthog.capture("audit_submitted", { niche, audienceGeo, followers: Number(followers), avgViews: Number(avgViews), engagementRate: Number(engagementRate) });
+    } catch {
+      // Analytics must not prevent the audit request.
+    }
     setError(null);
     setResult(null);
     setPreview(false);
