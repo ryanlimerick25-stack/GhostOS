@@ -6,7 +6,10 @@ import { useEffect } from 'react'
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    posthog.init(projectKey, {
+    const production = ['ghostos.live', 'www.ghostos.live'].includes(window.location.hostname)
+    const key = production ? projectKey : process.env.NEXT_PUBLIC_POSTHOG_TEST_PROJECT_KEY
+    if (!key || (!production && key === projectKey)) return
+    posthog.init(key, {
       api_host: 'https://us.i.posthog.com',
       person_profiles: 'identified_only',
       capture_pageview: true,

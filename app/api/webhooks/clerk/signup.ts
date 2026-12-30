@@ -4,7 +4,7 @@ import { projectKey } from "../../../providers/project";
 export async function trackSignup(id: string) {
   if (!id) return;
   const env = process.env.VERCEL_ENV ?? "development";
-  const key = env === "production" ? projectKey : process.env.POSTHOG_TEST_PROJECT_KEY;
+  const key = env === "production" ? projectKey : (process.env.POSTHOG_TEST_PROJECT_KEY || process.env.NEXT_PUBLIC_POSTHOG_TEST_PROJECT_KEY);
   if (!key || (env !== "production" && key === projectKey)) return;
   try {
     const response = await fetch("https://us.i.posthog.com/capture/", {

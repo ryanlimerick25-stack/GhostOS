@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import posthog from "posthog-js";
+import { usePostHog } from "posthog-js/react";
 import { useUser } from "@clerk/nextjs";
 
 type AuditResult = {
@@ -36,6 +36,7 @@ const loadingMessages = [
 ];
 
 export default function AuditPage() {
+  const posthog = usePostHog();
   const { user, isLoaded } = useUser();
   const [followers, setFollowers] = useState("");
   const [avgViews, setAvgViews] = useState("");
@@ -160,7 +161,7 @@ export default function AuditPage() {
 
     setLoading(true);
     try {
-      posthog.capture("audit_submitted", { niche, audienceGeo, followers: Number(followers), avgViews: Number(avgViews), engagementRate: Number(engagementRate) });
+      posthog.capture("audit_submitted", { niche, audienceGeo, followers: Number(followers), avgViews: Number(avgViews), engagementRate: Number(engagementRate) }, { send_instantly: true });
     } catch {
       // Analytics must not prevent the audit request.
     }
@@ -190,7 +191,7 @@ export default function AuditPage() {
       setFromCache(json.cached === true);
       if (json.data) {
         try {
-          posthog.capture("audit_result_received", { preview: !!json.preview, cached: json.cached === true, authenticated: isLoggedIn });
+          posthog.capture("audit_result_received", { preview: !!json.preview, cached: json.cached === true, authenticated: isLoggedIn }, { send_instantly: true });
         } catch {
           // Analytics must not block the result.
         }
